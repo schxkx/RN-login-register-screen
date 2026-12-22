@@ -12,6 +12,7 @@ import {
 } from "react-native";
 
 import { StackNavigator } from "react-navigation";
+import { saveDemoProfile, validateRegistration } from "./demoProfile";
 
 export default class Register extends Component {
   constructor(props) {
@@ -20,7 +21,9 @@ export default class Register extends Component {
       email: "",
       name: "",
       password: "",
-      password_confirmation: ""
+      password_confirmation: "",
+      error: null,
+      submitting: false
     };
   }
 
@@ -32,14 +35,21 @@ export default class Register extends Component {
   };
 
   async onRegisterPress() {
-    const { email, password, name } = this.state;
-    console.log(email);
-    console.log(name);
-    console.log(password);
-    await AsyncStorage.setItem("email", email);
-    await AsyncStorage.setItem("name", name);
-    await AsyncStorage.setItem("password", password);
-    this.props.navigation.navigate("Boiler");
+    if (this.state.submitting) return;
+    const { email, password, name, password_confirmation } = this.state;
+    const error = validateRegistration(name, email, password, password_confirmation);
+    if (error) {
+      this.setState({ error });
+      return;
+    }
+    this.setState({ submitting: true, error: null });
+    try {
+      await saveDemoProfile(AsyncStorage, { email, name });
+      this.setState({ password: "", password_confirmation: "", submitting: false });
+      this.props.navigation.navigate("Boiler");
+    } catch (error) {
+      this.setState({ submitting: false, error: "Unable to save demo profile. Try again." });
+    }
   }
 
   render() {
@@ -48,6 +58,7 @@ export default class Register extends Component {
         <View style={styles.logoContainer}>
           <Image style={styles.logo} source={require("./banana.png")} />
           <Text style={styles.subtext}>Sign Up:</Text>
+          <Text style={styles.demoNotice}>Demo only. No account is created.</Text>
         </View>
         <KeyboardAvoidingView>
           <TextInput
@@ -77,7 +88,6 @@ export default class Register extends Component {
             onChangeText={password => this.setState({ password })}
             style={styles.input}
             placeholder="Password"
-            secureTextEntry={true}
             placeholderTextColor="rgba(255,255,255,0.7)"
             ref={input => (this.passwordCInput = input)}
             onSubmitEditing={() => this.passwordInput.focus()}
@@ -85,18 +95,19 @@ export default class Register extends Component {
             secureTextEntry
           />
           <TextInput
-            value={this.state.password}
+            value={this.state.password_confirmation}
             onChangeText={password_confirmation => this.setState({ password_confirmation })}
             style={styles.input}
             placeholder="Confirm Password"
-            secureTextEntry={true}
             placeholderTextColor="rgba(255,255,255,0.7)"
             returnKeyType="go"
             secureTextEntry
             ref={input => (this.passwordInput = input)}
           />
         </KeyboardAvoidingView>
+        {this.state.error && <Text style={styles.error}>{this.state.error}</Text>}
         <TouchableHighlight
+          disabled={this.state.submitting}
           onPress={this.onRegisterPress.bind(this)}
           style={styles.button}
         >
@@ -133,6 +144,15 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.2)",
     color: "#fff",
     paddingHorizontal: 10
+  },
+  demoNotice: {
+    color: "#ffffff",
+    textAlign: "center",
+    marginTop: 6
+  },
+  error: {
+    color: "#ffffff",
+    marginBottom: 8
   },
   button: {
     height: 50,

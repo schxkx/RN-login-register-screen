@@ -1,0 +1,27 @@
+name: Demo profile checks
+
+on:
+  pull_request:
+    paths:
+      - 'app/components/**'
+      - 'tests/demo-profile.test.cjs'
+      - '.github/workflows/demo-profile-checks.yml'
+  push:
+    branches: [master]
+    paths:
+      - 'app/components/**'
+      - 'tests/demo-profile.test.cjs'
+      - '.github/workflows/demo-profile-checks.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node --test tests/demo-profile.test.cjs
