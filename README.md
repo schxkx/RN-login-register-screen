@@ -43,9 +43,25 @@ Follow Code.txt and Working.png
 **Major Properties:**
  - To hide navabr in certain component & back option in final screen
  - To using different properties of TextInput and moving cursor from 1 field to other with returnkeytype and hiding password using secureTextEntry
- - To store the input fields locally using Asyncstorage (server integration in next sessions)
+ - To demonstrate local storage of only non-secret demo profile fields (name and email).
 
 ![Working demo](https://i.imgur.com/UuMpvwT.png)
+
+## Demo security
+
+This is a navigation and form UI example, **not an authentication system**.
+Use sample credentials only: no backend verifies passwords, creates accounts,
+or sends reset emails. Passwords are neither logged nor written to AsyncStorage.
+On opening the login screen and when submitting a demo profile, the example
+removes the old plaintext `password` storage key if present. For production
+use, implement backend authentication and secure session management; the local
+profile fields are not evidence of an authenticated session.
+
+Run the dependency-free profile regression tests with Node.js 20+:
+
+```sh
+node --test tests/demo-profile.test.cjs
+```
 
 ## Contributing
 

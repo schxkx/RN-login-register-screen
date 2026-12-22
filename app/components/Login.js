@@ -12,6 +12,7 @@ import {
 } from "react-native";
 
 import { StackNavigator } from "react-navigation";
+import { clearLegacyPassword, saveDemoProfile, validateLogin } from "./demoProfile";
 //import Spinner from "react-native-loading-spinner-overlay";
 
 export default class Login extends Component {
@@ -19,7 +20,9 @@ export default class Login extends Component {
     super();
     this.state = {
       email: "",
-      password: ""
+      password: "",
+      error: null,
+      submitting: false
     };
   }
   static navigationOptions = {
@@ -29,13 +32,27 @@ export default class Login extends Component {
     },
     header: null
   };
+  componentDidMount() {
+    clearLegacyPassword(AsyncStorage).catch(() => {
+      this.setState({ error: "Could not clear previous demo data. Try again." });
+    });
+  }
   async onLoginPress() {
+    if (this.state.submitting) return;
     const { email, password } = this.state;
-    console.log(email);
-    console.log(password);
-    await AsyncStorage.setItem("email", email);
-    await AsyncStorage.setItem("password", password);
-    this.props.navigation.navigate("Boiler");
+    const error = validateLogin(email, password);
+    if (error) {
+      this.setState({ error });
+      return;
+    }
+    this.setState({ submitting: true, error: null });
+    try {
+      await saveDemoProfile(AsyncStorage, { email });
+      this.setState({ password: "", submitting: false });
+      this.props.navigation.navigate("Boiler");
+    } catch (error) {
+      this.setState({ submitting: false, error: "Unable to save demo profile. Try again." });
+    }
   }
   render() {
     return (
@@ -44,6 +61,7 @@ export default class Login extends Component {
           <View style={styles.logoContainer}>
             <Image style={styles.logo} source={require("./banana.png")} />
             <Text style={styles.subtext}>Humdum</Text>
+            <Text style={styles.demoNotice}>Demo only. Do not enter real credentials.</Text>
           </View>
           <KeyboardAvoidingView style={styles.keyboard}>
             <View style={styles.window}>
@@ -70,7 +88,9 @@ export default class Login extends Component {
                 onChangeText={password => this.setState({ password })}
               />
             </View>
+            {this.state.error && <Text style={styles.error}>{this.state.error}</Text>}
             <TouchableOpacity
+              disabled={this.state.submitting}
               style={styles.buttonContainer}
               onPress={this.onLoginPress.bind(this)}
             >
@@ -127,6 +147,15 @@ const styles = StyleSheet.create({
     margin: 20,
     padding: 20,
     alignSelf: "stretch"
+  },
+  demoNotice: {
+    color: "#ffffff",
+    textAlign: "center",
+    marginTop: 6
+  },
+  error: {
+    color: "#ffffff",
+    marginBottom: 8
   },
   buttonContainer: {
     backgroundColor: "rgba(255,255,255,0.2)",

@@ -30,6 +30,7 @@ export default class ForgetPassword extends Component {
   render() {
     return (
       <View style={styles.container}>
+        <Text style={styles.notice}>Demo only. No password reset email is sent.</Text>
         <TextInput
           placeholder="Username"
           placeholderTextColor="rgba(255,255,255,0.7)"
@@ -44,7 +45,7 @@ export default class ForgetPassword extends Component {
           style={styles.buttonContainer}
           onPress={this.onForgetPress.bind(this)}
         >
-          <Text style={styles.buttonText}>Forget Password</Text>
+          <Text style={styles.buttonText}>Return to Login</Text>
         </TouchableOpacity>
       </View>
     );
@@ -58,6 +59,10 @@ const styles = StyleSheet.create({
     backgroundColor: "#16a085",
     padding: 20,
     paddingTop: 100
+  },
+  notice: {
+    color: "#ffffff",
+    marginBottom: 10
   },
   input: {
     height: 40,
